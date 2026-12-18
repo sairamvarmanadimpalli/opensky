@@ -299,7 +299,7 @@ const screens = {
     const way = (kind, icon, title, text, next, badge) =>
       h(
         "button.way" + (kind ? "." + kind : ""),
-        { onclick: () => go(next) },
+        { onclick: typeof next === "function" ? next : () => go(next) },
         badge && h("em", null, badge),
         draw(icon),
         h("span", null, h("strong", null, title), h("small", null, text)),
@@ -324,6 +324,28 @@ const screens = {
           ),
           "chatgpt",
           tr("Best for most people"),
+        ),
+        way(
+          "",
+          "chat",
+          "Claude Code",
+          tr("Uses the plan you already have"),
+          async () => {
+            const mine = token;
+            view.querySelector("p.tip.warn")?.remove();
+            try {
+              prefs = await sky.invoke("connect", {
+                connection: "claudecode",
+                model: "opus",
+              });
+              if (mine === token) after();
+            } catch (error) {
+              if (mine !== token) return;
+              view
+                .querySelector(".ways")
+                .after(h("p.tip.warn", { role: "alert" }, reason(error)));
+            }
+          },
         ),
         way(
           "",
