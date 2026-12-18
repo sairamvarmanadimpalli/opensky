@@ -29,6 +29,7 @@ const names = {
   trustedrouter: "TrustedRouter",
   routerlive: "OpenRouter",
   gemini: "Google",
+  claudecode: "Claude Code",
 };
 // Two ways to use one service share its key.
 const slots = {
@@ -90,6 +91,7 @@ const defaults = {
   studio: "",
   minicpm: "MiniCPM-o 4.5",
   chatgpt: "",
+  claudecode: "opus",
 };
 
 // Keep existing fallback priority so adding another key does not reroute requests.

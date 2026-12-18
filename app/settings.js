@@ -99,7 +99,7 @@ function aiLine() {
 }
 function aiStatus() {
   const id = prefs.provider;
-  if (id === "chatgpt") return tr("Signed in");
+  if (id === "chatgpt" || id === "claudecode") return tr("Signed in");
   if (["here", "ollama", "studio", "minicpm"].includes(id))
     return tr("On {computer}", { computer: here() });
   const saved = prefs.credentials[id];
@@ -207,7 +207,11 @@ const pages = {
     const chat = prefs.provider === "chatgpt";
     const list = chat
       ? chatModels.map((m) => ({ ...m, connection: "chatgpt" }))
-      : (service?.models || []).filter((m) => !m.live || m.id === prefs.model);
+      : prefs.provider === "claudecode"
+        ? claudeModels.map((m) => ({ ...m, connection: "claudecode" }))
+        : (service?.models || []).filter(
+            (m) => !m.live || m.id === prefs.model,
+          );
     const current = prefs.provider + " " + prefs.model;
     const key = (m) => m.connection + " " + m.id;
     if (prefs.model && !list.some((m) => key(m) === current))
@@ -318,6 +322,11 @@ const pages = {
     const setup = (step) => () => sky.invoke("openSetup", step).catch(fail);
     return [
       opens("ChatGPT", tr("Uses the plan you already have"), setup("chatgpt")),
+      opens(
+        "Claude Code",
+        tr("Uses the plan you already have"),
+        attempt(() => connect("claudecode", "opus").then(() => go("ai"))),
+      ),
       opens(
         tr("On {computer}", { computer: here() }),
         tr("Private and free. One 1.9 GB download."),

@@ -46,6 +46,11 @@ const MiniCPM = require("./minicpm");
 const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
 const { DeepSeek, deepseekModels } = require("./deepseek");
 const {
+  ClaudeCode,
+  claudeCommand,
+  claudeCodeModels,
+} = require("./claude-code");
+const {
   ready,
   discover,
   transcribe,
@@ -769,6 +774,8 @@ handle("connect", async (choice) => {
     autoListen: same || !config.autoListen ? config.autoListen : undefined,
     shareControls: same ? config.shareControls : false,
   };
+  // Claude Code must be installed before it replaces the current AI.
+  if (connection === "claudecode") claudeCommand();
   // Check the form first, so a key is only ever sent to its own service.
   const next = saveConfig(config, prefs, safeStorage, providerEnv);
   const secret = readKey(connection, next, safeStorage, providerEnv);
@@ -836,6 +843,7 @@ handle("models", async () => {
     deepseek: async () =>
       deepseekModels(readKey("deepseek", config, safeStorage, providerEnv)),
     chatgpt: () => account(false),
+    claudecode: async () => claudeCodeModels,
     ollama: async () =>
       (await discover("ollama", fetch, false)).models.map((id) => ({ id })),
     custom: async () =>
@@ -1764,6 +1772,7 @@ function connect() {
     throw Error("Check your " + serviceName(mode) + " API key.");
   const Client = {
     chatgpt: Subscription,
+    claudecode: ClaudeCode,
     openai: OpenAI,
     google: Google,
     api: Live,
